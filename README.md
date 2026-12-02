@@ -59,7 +59,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 
 ## Video explicativo
 
-Demostración del funcionamiento, un escenario alternativo, la organización del código y una dificultad resuelta.
+Demostración del funcionamiento.
 
 [![Ver video explicativo](https://drive.google.com/thumbnail?id=13AvMM-KJT0CzHp3yMWidxc0mzupIUUat&sz=w1000)](https://drive.google.com/file/d/13AvMM-KJT0CzHp3yMWidxc0mzupIUUat/view?usp=sharing)
 
