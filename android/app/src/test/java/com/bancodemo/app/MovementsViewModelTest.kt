@@ -1,5 +1,6 @@
 package com.bancodemo.app
 
+import com.bancodemo.app.data.AppException
 import com.bancodemo.app.domain.MovementFilter
 import com.bancodemo.app.domain.MovementKind
 import com.bancodemo.app.ui.movements.MovementDetailUiState
@@ -7,6 +8,7 @@ import com.bancodemo.app.ui.movements.MovementDetailViewModel
 import com.bancodemo.app.ui.movements.MovementsViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -62,5 +64,25 @@ class MovementsViewModelTest {
         val state = viewModel.uiState.value
         assertTrue(state is MovementDetailUiState.Content)
         assertEquals("mov-0001", (state as MovementDetailUiState.Content).movement.id)
+    }
+
+    @Test
+    fun firstPageError_stopsLoadingAndShowsRetryableError() {
+        val repository = FakeMovementsRepository().apply { movementsFailure = AppException.Server(500) }
+        val viewModel = MovementsViewModel(repository)
+
+        val failed = viewModel.uiState.value
+        // Antes del arreglo isLoading quedaba en true: la pantalla mostraba el spinner para siempre
+        // y el botón "Reintentar" nunca aparecía.
+        assertFalse(failed.isLoading)
+        assertNotNull(failed.errorMessage)
+
+        repository.movementsFailure = null
+        viewModel.retry()
+
+        val recovered = viewModel.uiState.value
+        assertNull(recovered.errorMessage)
+        assertFalse(recovered.isLoading)
+        assertEquals(20, recovered.movements.size)
     }
 }

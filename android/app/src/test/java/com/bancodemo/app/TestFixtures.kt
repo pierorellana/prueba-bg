@@ -1,5 +1,6 @@
 package com.bancodemo.app
 
+import com.bancodemo.app.data.AppException
 import com.bancodemo.app.data.MovementsRepository
 import com.bancodemo.app.domain.AccountSummary
 import com.bancodemo.app.domain.Movement
@@ -54,6 +55,8 @@ object Fixtures {
 class FakeMovementsRepository(
     private val movements: List<Movement> = Fixtures.movements,
 ) : MovementsRepository {
+    /** Si no es nulo, [getMovements] lo lanza. */
+    var movementsFailure: AppException? = null
     var summaryCalls = 0
         private set
     val movementCalls = mutableListOf<Pair<MovementFilter, Int>>()
@@ -65,6 +68,7 @@ class FakeMovementsRepository(
 
     override suspend fun getMovements(filter: MovementFilter, page: Int, pageSize: Int): MovementsPage {
         movementCalls += filter to page
+        movementsFailure?.let { throw it }
         val filtered = movements.filter {
             when (filter) {
                 MovementFilter.ALL -> true

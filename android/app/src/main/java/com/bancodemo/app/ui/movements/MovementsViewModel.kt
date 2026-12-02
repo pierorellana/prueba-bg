@@ -99,7 +99,7 @@ class MovementsViewModel(private val repository: MovementsRepository) : ViewMode
                     )
                 }
             } catch (e: AppException) {
-                _uiState.update { it.copy(errorMessage = e.userMessage()) }
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.userMessage()) }
             }
         }
     }
