@@ -1,0 +1,24 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# SO
+.DS_Store
+
+# Generado por Android Studio (criterio de JVM del daemon); no se versiona
+android/gradle/gradle-daemon-jvm.properties
