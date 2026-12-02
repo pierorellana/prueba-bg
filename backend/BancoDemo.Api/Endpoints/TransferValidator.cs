@@ -31,7 +31,7 @@ public static class TransferValidator
         {
             errors.Add("'amount' debe ser un número decimal en texto, por ejemplo \"15.25\".");
         }
-        else if (amount < 0m)
+        else if (amount <= 0m)
         {
             errors.Add("'amount' debe ser mayor que 0.");
         }

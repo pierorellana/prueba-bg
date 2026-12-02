@@ -86,6 +86,38 @@ public sealed class SmokeTests
         Assert.Equal("canceled", (await Json.ReadAsync(canceled)).GetProperty("status").GetString());
     }
 
+    [Theory]
+    [InlineData("0")]
+    [InlineData("0.00")]
+    [InlineData("-5.00")]
+    public async Task Create_transfer_with_non_positive_amount_returns_400_and_does_not_create(string amount)
+    {
+        await using var factory = new BancoDemoFactory();
+        var client = CreateClient(factory);
+        var before = (await Json.ReadAsync(await client.GetAsync("/api/scheduled-transfers")))
+            .GetProperty("totalItems").GetInt32();
+
+        var response = await client.PostAsJsonAsync("/api/scheduled-transfers", Json.NewTransfer(amount));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var error = await Json.ReadAsync(response);
+        Assert.Equal("VALIDATION_ERROR", error.GetProperty("code").GetString());
+        Assert.Contains("mayor que 0", error.GetProperty("message").GetString());
+
+        var after = (await Json.ReadAsync(await client.GetAsync("/api/scheduled-transfers")))
+            .GetProperty("totalItems").GetInt32();
+        Assert.Equal(before, after);
+    }
+
+    [Fact]
+    public async Task Create_transfer_with_minimum_amount_is_accepted()
+    {
+        await using var factory = new BancoDemoFactory();
+        var response = await CreateClient(factory).PostAsJsonAsync("/api/scheduled-transfers", Json.NewTransfer("0.01"));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
     [Fact]
     public async Task Unknown_endpoint_returns_404()
     {
