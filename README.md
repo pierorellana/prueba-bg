@@ -55,7 +55,17 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 - Inicio de sesión de demostración
 - Inicio
 - Movimientos
-- Transferencias programadas (en preparación)
+- Transferencias programadas (listar, crear, ver detalle y cancelar)
+
+## Video explicativo
+
+Demostración del funcionamiento, un escenario alternativo, la organización del código y una dificultad resuelta.
+
+[![Ver video explicativo](https://drive.google.com/thumbnail?id=13AvMM-KJT0CzHp3yMWidxc0mzupIUUat&sz=w1000)](https://drive.google.com/file/d/13AvMM-KJT0CzHp3yMWidxc0mzupIUUat/view?usp=sharing)
+
+Si la imagen no carga, abre el video aquí: [Ver video en Google Drive](https://drive.google.com/file/d/13AvMM-KJT0CzHp3yMWidxc0mzupIUUat/view?usp=sharing)
+
+El análisis de la solución está en [`ANALISIS.txt`](ANALISIS.txt).
 
 ## Pruebas
 
