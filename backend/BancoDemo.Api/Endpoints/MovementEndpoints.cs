@@ -20,10 +20,10 @@ public static class MovementEndpoints
         int pageSize = Paging.DefaultPageSize,
         string kind = "all")
     {
-        if (page < 1 || pageSize > Paging.MaxPageSize)
+        var pagingError = Paging.Validate(page, pageSize);
+        if (pagingError is not null)
         {
-            return ApiResults.Validation(http,
-                $"Paginación inválida: 'page' debe ser >= 1 y 'pageSize' entre 1 y {Paging.MaxPageSize}.");
+            return ApiResults.Validation(http, pagingError);
         }
 
         if (!TryParseKind(kind, out var filter))
@@ -36,12 +36,12 @@ public static class MovementEndpoints
             return Results.Ok(PagedResponse<MovementDto>.Empty(page, pageSize));
         }
 
-        var movements = store.Read();
-        var totalItems = movements.Count;
-
-        var ordered = movements
+        // Desempate por Id: varios movimientos comparten exactamente la misma marca de tiempo y, sin un orden
+        // total, su posición cambiaba entre llamadas (duplicados y pérdidas al paginar).
+        var ordered = store.Read()
             .Where(m => filter is null || m.Kind == filter)
             .OrderByDescending(m => m.OccurredAtUtc)
+            .ThenBy(m => m.Id, StringComparer.Ordinal)
             .ToList();
 
         var items = ordered
@@ -51,7 +51,7 @@ public static class MovementEndpoints
             .ToList();
 
         return Results.Ok(new PagedResponse<MovementDto>(
-            items, page, pageSize, totalItems, Paging.HasNext(page, pageSize, ordered.Count)));
+            items, page, pageSize, ordered.Count, Paging.HasNext(page, pageSize, ordered.Count)));
     }
 
     private static IResult GetMovement(string id, HttpContext http, MovementStore store)
