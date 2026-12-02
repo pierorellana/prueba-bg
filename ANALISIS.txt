@@ -1,0 +1,43 @@
+**¿Qué desarrollé y cómo funciona?**
+
+Implementé el módulo de transferencias programadas en la aplicación. Ahora se puede consultar la lista de transferencias, filtrarlas por estado, cargar más resultados, crear una nueva y revisar el detalle de cada una. También se puede cancelar una transferencia cuando todavía está pendiente, previa confirmación.
+
+El flujo parte desde la pantalla de inicio, entra a Transferencias y desde ahí permite ir al formulario de creación o al detalle. Agregué los estados de carga, lista vacía y error, incluyendo la opción de reintentar cuando ocurre un problema. 
+
+**Dificultades principales y cómo las abordé**
+
+Una de las primeras dificultades fue preparar el entorno: la versión de Android Studio que tenía instalada no era compatible con la versión de Gradle/Android Gradle Plugin del proyecto y también faltaba instalar el SDK de Android 37. Lo resolví actualizando el entorno y configurando el SDK requerido, sin cambiar las versiones definidas por el proyecto.
+
+Durante el desarrollo aparecieron algunos detalles de Kotlin y del manejo de fechas. Por ejemplo, dos funciones de mapeo tenían firmas que entraban en conflicto al compilar, y una fecha con formato incorrecto podía provocar una excepción no controlada. Ajusté el mapper y agregué el manejo de ese error.
+
+También encontré un caso en el backend donde se aceptaba una transferencia con monto cero, aunque la validación indicaba que debía ser mayor que cero. Corregí la condición y agregué pruebas para comprobar los límites.
+
+**Decisiones técnicas que tomé**
+
+Mantuve la arquitectura que ya utilizaba la aplicación y preferí seguir el patrón del módulo de Movimientos para que la nueva funcionalidad encajara con el resto del proyecto y evitar cambios grandes que no eran necesarios para la prueba.
+
+Para manejar los montos utilicé `BigDecimal`, evitando los posibles errores de precisión de `Double`. Las fechas se trabajan en la zona horaria del dispositivo para que sean fáciles de seleccionar y se envían al backend en UTC.
+
+También agregué validaciones en el formulario, si el backend rechaza una solicitud, se muestra su mensaje y se conservan los datos ingresados para que el usuario pueda corregirlos. Deshabilité el botón mientras se envía la solicitud para evitar crear transferencias duplicadas por varios toques.
+
+En la lista controlé las cargas al cambiar de filtro y evité repetir elementos al paginar. Para cancelar una transferencia agregué una confirmación porque es una acción que el usuario debe revisar antes de ejecutar.
+
+**¿Cómo verifiqué los resultados?**
+
+Ejecuté las pruebas unitarias de Android y del backend. En Android se probaron las validaciones, el repositorio y los ViewModels, incluyendo escenarios de carga, paginación, errores, reintentos y conflictos al cancelar. También ejecuté pruebas instrumentadas en un dispositivo físico.
+
+Hice una prueba manual en un Samsung, conectado al backend local. Revisé la lista, los filtros, el estado vacío, los errores 401 y 500, la carga lenta y la opción de reintentar. 
+
+Durante esta revisión también corregí problemas del módulo de Movimientos: un indicador de carga que podía quedarse activo cuando fallaba una petición, una paginación que podía repetir u omitir registros, el total de elementos que no respetaba el filtro y la falta de validación para tamaños de página no válidos.
+
+**Herramientas utilizadas**
+
+Utilicé JUnit, MockWebServer y xUnit para las pruebas, además de `curl` para revisar directamente las respuestas de los endpoints. Claude me ayudó a realizar el análisis del codigo y explorar la estructura del proyecto, localizar clases relacionadas y ejecutar pruebas. 
+
+**¿Qué haría diferente con más tiempo?**
+
+Primero mejoraría el manejo global de sesión y autenticación, especialmente el tratamiento de respuestas 401, para que la aplicación pueda cerrar la sesión o regresar al inicio de forma consistente.
+
+También trabajaría en la idempotencia al crear transferencias, para evitar duplicados ante reintentos o problemas de conexión, y reforzaría las reglas del backend para impedir cancelaciones que ya no correspondan por la fecha de ejecución.
+
+En Android revisaría la carga de la pantalla de inicio para que la información principal, como el saldo, se muestre sin tener que esperar a que terminen de cargar todas las secciones.
